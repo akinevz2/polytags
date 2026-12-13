@@ -38,7 +38,7 @@ describe("emitLabel", () => {
         // A1 focus, A3 the tag menu, A4/A5 scroll
         expect(out.match(/%{A\d+:/g)).toHaveLength(4);
         expect(out).toContain("%{A3:polytags menu ");
-        expect(out.match(/%{A}/g)).toHaveLength(3);
+        expect(out.match(/%{A}/g)).toHaveLength(4);
     });
 });
 
