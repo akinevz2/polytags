@@ -25,5 +25,8 @@
   },
   "trustedDependencies": [
     "bun"
-  ]
+  ],
+  "overrides": {
+    "@opentui/core": "0.1.107"
+  }
 }
