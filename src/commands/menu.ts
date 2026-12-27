@@ -34,42 +34,12 @@ function themePath(): string | null {
     return existsSync(palette) ? palette : null;
 }
 
-/** the A3 menu opens from a RIGHT CLICK on the tagspace label: attach
- *  it to the interaction point — the pointer (xdotool, fail-soft) —
- *  bottom-anchored just above the polybar; no -theme-str when the
- *  pointer/geometry reads fail (rofi centers). */
-function positionArgs(): string[] {
-    const { execFileSync } = require("node:child_process");
-    let px: number | null = null;
-    try {
-        const out = execFileSync("xdotool", ["getmouselocation"]).toString();
-        px = Number(/^x:(\d+)/.exec(out)?.[1]);
-    } catch {
-        return [];
-    }
-    if (!Number.isFinite(px)) return [];
-    const mon = execFileSync("herbstclient", ["attr", "monitors.focus.geometry"], { env: spawnEnv() })
-        .toString().trim();
-    const m = mon.match(/^(\d+)x(\d+)([+-]\d+)([+-]\d+)$/);
-    if (!m) return [];
-    const monW = Number(m[1]);
-    const monY = Number(m[3]);
-    const monH = Number(m[4]);
-    const work = execFileSync("herbstclient", ["attr", "tags.focus.tiling.root.content_geometry"], { env: spawnEnv() })
-        .toString().trim();
-    const w = work.match(/^(\d+)x(\d+)([+-]\d+)([+-]\d+)$/);
-    const padBottom = w ? (monY + monH) - (Number(w[4]) + Number(w[2])) : 0;
-    if (padBottom <= 0) return [];
-    const gap = 4;
-    return ["-theme-str", `window { anchor: south; x-offset: ${Math.round(px - monW / 2)}px; y-offset: -${padBottom + gap}px; }`];
-}
 
 function menu(prompt: string, entries: readonly string[]): MenuResult {
     const theme = themePath();
     const argv = [
         "rofi", "-dmenu", "-i", "-p", prompt,
         ...(theme ? ["-theme", theme] : []),
-        ...positionArgs(),
         "-no-auto-select",
     ];
     try {
